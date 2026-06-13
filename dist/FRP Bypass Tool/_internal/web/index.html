@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FRP Bypass Tool v4.0</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header__brand">
+        <div class="logo">FRP</div>
+        <div>
+          <h1>Android FRP Bypass Tool</h1>
+          <p class="subtitle">Auto-detect · One-click bypass · Partition wipe · v4.0</p>
+        </div>
+      </div>
+      <div class="header__actions">
+        <div class="watch-indicator" id="watchIndicator">
+          <span class="status-dot status-dot--pulse"></span>
+          <span>Watching for devices…</span>
+        </div>
+        <div class="header__status" id="toolStatus">
+          <span class="status-dot"></span>
+          <span>Checking tools…</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="alert alert--warning">
+      Authorized security assessment only — ensure you have permission to test this device.
+    </div>
+
+    <div class="alert alert--info hidden" id="connectionGuide">
+      <strong>No device detected.</strong>
+      Plug in your phone via USB. Enable Developer Options → USB debugging, then accept the authorization prompt on the device.
+    </div>
+
+    <div class="alert alert--warn hidden" id="unauthorizedGuide">
+      <strong>Device connected but unauthorized.</strong>
+      Unlock the phone and tap <em>Allow</em> on the USB debugging authorization dialog.
+    </div>
+
+    <div class="alert alert--google hidden" id="googleAccountAlert">
+      <strong>Google account detected on device.</strong>
+      <span id="googleAccountList"></span>
+      Use <em>Remove Google Account</em> or <em>One-Click Auto Bypass</em> below.
+    </div>
+
+    <section class="hero-panel">
+      <div class="hero-panel__text">
+        <h2>One-Click Auto Bypass</h2>
+        <p id="autoModeHint">Connect a device — the tool will auto-detect brand, chipset, and pick the best bypass path.</p>
+        <p class="hero-recommendation hidden" id="recommendedAction"></p>
+      </div>
+      <button type="button" class="btn btn--hero" id="autoBypassBtn">
+        <span class="btn--hero__icon">⚡</span>
+        Auto Bypass
+      </button>
+    </section>
+
+    <main class="grid">
+      <section class="panel panel--device">
+        <div class="panel__head">
+          <h2 id="devicePanelTitle">Device Status</h2>
+          <span class="live-badge" id="liveBadge">LIVE</span>
+        </div>
+        <div class="device-badges hidden" id="deviceBadges"></div>
+        <div class="device-sections" id="deviceDetails">
+          <p class="muted">Waiting for device connection…</p>
+        </div>
+        <p class="detected" id="detectedBrand"></p>
+        <p class="last-updated" id="lastUpdated"></p>
+      </section>
+
+      <section class="panel panel--actions">
+        <div class="panel__head">
+          <h2>Actions</h2>
+        </div>
+
+        <div class="brand-picker" id="brandPicker">
+          <p class="muted">Loading brands…</p>
+        </div>
+
+        <label class="field">
+          <span>Selected Brand</span>
+          <select id="brandSelect">
+            <option value="">Loading brands…</option>
+          </select>
+        </label>
+
+        <div class="actions actions--grid">
+          <button type="button" class="btn btn--primary" id="adbBtn">ADB Bypass</button>
+          <button type="button" class="btn btn--accent" id="fastbootBtn">Fastboot Bypass</button>
+          <button type="button" class="btn btn--warn" id="partitionWipeBtn">Partition FRP Wipe</button>
+          <button type="button" class="btn btn--google" id="googleRemoveBtn">Remove Google Account</button>
+          <button type="button" class="btn btn--ghost" id="methodsBtn">Manual Methods</button>
+        </div>
+      </section>
+
+      <section class="panel panel--brand" id="brandInfoPanel">
+        <div class="panel__head">
+          <h2>Brand Info &amp; Screen Guide</h2>
+        </div>
+        <div id="brandInfoContent">
+          <p class="muted">Select a brand above to see logos, reference screens, and help.</p>
+        </div>
+      </section>
+
+      <section class="panel panel--upload">
+        <div class="panel__head">
+          <h2>Upload Your Screen</h2>
+        </div>
+        <p class="muted upload-intro">Upload a photo of your phone screen. Compare it to the reference images below and get step-by-step help.</p>
+
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="screenshotInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+          <div class="upload-zone__inner">
+            <p><strong>Drop screenshot here</strong> or click to browse</p>
+            <p class="muted">PNG, JPG, WEBP — max 10 MB</p>
+          </div>
+        </div>
+
+        <div class="upload-preview hidden" id="uploadPreview">
+          <div class="compare-grid">
+            <div class="compare-col">
+              <h4>Your Screen</h4>
+              <img id="uploadPreviewImg" alt="Your uploaded screenshot">
+            </div>
+            <div class="compare-col">
+              <h4>Reference (selected)</h4>
+              <img id="referencePreviewImg" alt="Reference screen" class="hidden">
+              <p class="muted" id="referencePlaceholder">Pick a matching screen type below</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="screen-picker" id="screenPicker">
+          <h4>Which screen looks like yours?</h4>
+          <div class="screen-grid" id="screenGrid"></div>
+        </div>
+
+        <div class="help-result hidden" id="helpResult"></div>
+      </section>
+
+      <section class="panel panel--log">
+        <div class="panel__head">
+          <h2>Output Log</h2>
+          <button type="button" class="btn btn--ghost" id="clearLogBtn">Clear</button>
+        </div>
+        <div class="log" id="logOutput">
+          <div class="log__line log__line--info">Auto-detection active. Connect a device via USB to begin.</div>
+        </div>
+      </section>
+
+      <section class="panel panel--methods hidden" id="methodsPanel">
+        <div class="panel__head">
+          <h2>Manual Bypass Methods</h2>
+        </div>
+        <div id="methodsContent"></div>
+      </section>
+
+      <section class="panel panel--reports">
+        <div class="panel__head">
+          <h2>Saved Reports</h2>
+          <button type="button" class="btn btn--ghost" id="refreshReportsBtn">Refresh</button>
+        </div>
+        <div class="reports-list" id="reportsList">
+          <p class="muted">No reports yet.</p>
+        </div>
+        <pre class="report-viewer hidden" id="reportViewer"></pre>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay hidden" id="overlay">
+    <div class="spinner"></div>
+    <p id="overlayMessage">Running bypass commands…</p>
+  </div>
+
+  <script src="/js/app.js?v=4"></script>
+</body>
+</html>
